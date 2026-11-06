@@ -31,3 +31,15 @@ class OPPWAMethod(SuperOPPWAMethod):
     @property
     def additional_head(self):
         return get_template('pretix_hobex/pay_head.html').render()
+
+    def payment_refund_supported(self, payment: OrderPayment) -> bool:
+        if self.method == "ACI_INSTANTPAY":
+            return False
+
+        return super().payment_refund_supported(payment)
+
+    def payment_partial_refund_supported(self, payment: OrderPayment) -> bool:
+        if self.method == "ACI_INSTANTPAY":
+            return False
+
+        return super().payment_refund_supported(payment)
