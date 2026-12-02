@@ -1,6 +1,5 @@
 import logging
 import re
-
 import requests
 import urllib.parse
 from django.contrib import messages
@@ -17,7 +16,6 @@ from django.views.generic import TemplateView
 from pretix.base.models import Order, OrderPayment
 from pretix.base.payment import PaymentException
 from pretix.multidomain.urlreverse import build_absolute_uri, eventreverse
-
 
 logger = logging.getLogger(__name__)
 
@@ -160,8 +158,16 @@ class ReturnView(OPPWAOrderView, View):
 
         d = r.json()
         expected_id = self.pprov.get_merchant_transaction_id(self.payment)
-        if d.get('merchantTransactionId') != expected_id:
-            logger.error(f"Merchant transaction mismatch on {expected_id}: {d!r}")
+        tx_id = d.get('merchantTransactionId')
+
+        if tx_id != expected_id:
+            if tx_id is None:
+                self.payment.info_data = r.json()
+                self.payment.save(update_fields=["info"])
+                logger.error(f"Received redirect without merchantTransactionId {expected_id}")
+            else:
+                logger.error(f"Merchant transaction mismatch on {expected_id}: {d!r}")
+
             messages.error(
                 self.request,
                 _(
