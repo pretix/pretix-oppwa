@@ -1,5 +1,4 @@
 import logging
-
 from django.template.loader import get_template
 from django.utils.translation import gettext_lazy as _
 from pretix.base.models import OrderPayment

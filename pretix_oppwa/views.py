@@ -1,6 +1,5 @@
 import logging
 import re
-
 import requests
 import urllib.parse
 from django.contrib import messages
@@ -17,7 +16,6 @@ from django.views.generic import TemplateView
 from pretix.base.models import Order, OrderPayment
 from pretix.base.payment import PaymentException
 from pretix.multidomain.urlreverse import build_absolute_uri, eventreverse
-
 
 logger = logging.getLogger(__name__)
 
